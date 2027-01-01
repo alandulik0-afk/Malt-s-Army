@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { buildAuthUser, getUserRolesAndPermissions, requireAuth, requireOwner } from '../auth.ts';
+import { buildAuthUser, getUserRolesAndPermissions, hasStaffAccess, requireAuth, requireOwner } from '../auth.ts';
 import { db, getSetting, logAudit } from '../db.ts';
 import { isSafeImageUrl, isValidDiscordUsername, normalizeUsername, sanitizeText } from '../security.ts';
 import {
@@ -287,7 +287,7 @@ memberRouter.get('/chat/:channel/messages', requireAuth, (req, res) => {
     res.status(403).json({ error: 'Complete verification before reading community chat.', code: 'UNVERIFIED' });
     return;
   }
-  if (ch.mod_only === 1 && !user.canModerate) {
+  if (ch.mod_only === 1 && !hasStaffAccess(user)) {
     res.status(403).json({ error: `Moderator permissions required for #${ch.name}.` });
     return;
   }
