@@ -417,7 +417,7 @@ function migrateUsersColumns(): void {
   `);
   seedChannel.run('general', 'general', 'text', 'Main community chat for verified members.', 0, 0, 1, 1, 10);
   seedChannel.run('fan-art', 'fan-art', 'text', 'Share and talk about Malt\'s Army fan art!', 0, 0, 1, 1, 20);
-  seedChannel.run('announcements', 'announcements', 'text', 'Official announcements from Malt and the staff team.', 0, 0, 1, 1, 30);
+  seedChannel.run('announcement', 'announcement', 'text', 'Official announcements from Malt and the staff team.', 0, 0, 1, 1, 30);
   seedChannel.run('mod-chat', 'mod-chat', 'text', 'Private staff chat for Owners, Admins and Moderators.', 1, 0, 1, 1, 90);
   seedChannel.run('mod-rules', 'Moderator Rules', 'text', 'Read the moderator rules and staff expectations.', 1, 0, 1, 1, 91);
   seedChannel.run('important-meetings', 'Important Meetings', 'text', 'Private text chat for important staff meetings.', 1, 0, 1, 1, 92);
