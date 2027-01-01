@@ -145,6 +145,22 @@ export function JablkoSupport() {
     }
   });
   const [stepIdx, setStepIdx] = useState(0);
+
+  // Start Jablko's welcome tour immediately after a new Member account is created.
+  useEffect(() => {
+    const startOnboarding = () => {
+      try {
+        localStorage.removeItem(TOUR_DONE_KEY);
+      } catch {
+        // ignore storage restrictions; the tour can still start in this session
+      }
+      setStepIdx(0);
+      setTourActive(true);
+      setChatOpen(false);
+    };
+    window.addEventListener('malts-army:jablko-onboarding', startOnboarding);
+    return () => window.removeEventListener('malts-army:jablko-onboarding', startOnboarding);
+  }, []);
   const [tourCustomReply, setTourCustomReply] = useState<{
     text: string;
     question: string;
