@@ -34,6 +34,12 @@ export interface AuthUser {
   canModerate: boolean;
 }
 
+export function hasStaffAccess(user: AuthUser): boolean {
+  return user.isOwner || user.roles.some((role) =>
+    ['admin', 'moderator'].includes(role.slug.toLowerCase())
+  );
+}
+
 export interface AuthSession {
   id: number;
   userId: number;
