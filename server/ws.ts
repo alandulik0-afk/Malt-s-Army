@@ -1,7 +1,7 @@
 import type http from 'node:http';
 import { URL } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
-import { buildAuthUser, getUserBySessionCookieHeader, type AuthUser } from './auth.ts';
+import { buildAuthUser, getUserBySessionCookieHeader, hasStaffAccess, type AuthUser } from './auth.ts';
 import { db, logAudit } from './db.ts';
 import { normalizeUsername, sanitizeText } from './security.ts';
 
@@ -59,7 +59,7 @@ export function broadcastToUsers(userIds: number[], payload: Record<string, unkn
 export function broadcastToModerators(payload: Record<string, unknown>): void {
   for (const [uid, set] of userSockets.entries()) {
     const user = buildAuthUser(uid);
-    if (!user || user.status !== 'ACTIVE' || !user.canModerate) continue;
+    if (!user || user.status !== 'ACTIVE' || !hasStaffAccess(user)) continue;
     for (const meta of set) {
       sendJson(meta.ws, payload);
     }
@@ -162,7 +162,7 @@ export function getChannelsSnapshotForUser(user: AuthUser) {
   const stateMap = new Map(stateRows.map((r) => [r.room_key, r]));
 
   const textChannels = rows
-    .filter((c) => c.type === 'text' && (c.mod_only === 0 || user.canModerate))
+    .filter((c) => c.type === 'text' && (c.mod_only === 0 || hasStaffAccess(user)))
     .map((c) => ({
       id: c.id,
       slug: c.slug,
@@ -597,6 +597,17 @@ export function setupWebSocket(server: http.Server): void {
         return;
       }
 
+      if (meta.room) {
+        const joinedRoomRecord = getChannelBySlug('voice', meta.room);
+        if (!joinedRoomRecord || (joinedRoomRecord.mod_only === 1 && !hasStaffAccess(freshUser))) {
+          notifyRoomLeave(meta.room, freshUser.id);
+          meta.room = null;
+          meta.cameraOn = false;
+          sendJson(ws, { type: 'error', error: 'Your staff role no longer grants access to that voice room.' });
+          broadcastChannels();
+        }
+      }
+
       const type = typeof data.type === 'string' ? data.type : '';
 
       if (type === 'ping') {
@@ -618,7 +629,7 @@ export function setupWebSocket(server: http.Server): void {
           sendJson(ws, { type: 'error', error: 'Complete verification before sending messages.' });
           return;
         }
-        if (ch.mod_only === 1 && !freshUser.canModerate) {
+        if (ch.mod_only === 1 && !hasStaffAccess(freshUser)) {
           sendJson(ws, { type: 'error', error: `Moderator permissions required for #${ch.name}.` });
           return;
         }
@@ -662,7 +673,7 @@ export function setupWebSocket(server: http.Server): void {
           });
           return;
         }
-        if (room.mod_only === 1 && !freshUser.canModerate) {
+        if (room.mod_only === 1 && !hasStaffAccess(freshUser)) {
           sendJson(ws, { type: 'error', error: `Moderator permissions required for ${room.name}.` });
           return;
         }
