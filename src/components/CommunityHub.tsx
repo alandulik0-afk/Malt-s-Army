@@ -485,6 +485,12 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
           setJoinedRoom(null);
           return;
         }
+        if (data.type === 'room:access-revoked') {
+          notify('Your staff role no longer grants access to this voice room.', 'error');
+          cleanupRoomPeers();
+          setJoinedRoom(null);
+          return;
+        }
         if (data.type === 'room:joined') {
           const peers: number[] = data.peerIds || [];
           for (const pid of peers) {
