@@ -119,7 +119,11 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
     { id: 1, slug: 'general', name: 'general', type: 'text', description: '', modOnly: false, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 10 },
     { id: 2, slug: 'fan-art', name: 'fan-art', type: 'text', description: '', modOnly: false, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 20 },
     ...(canModerate
-      ? [{ id: 3, slug: 'mod-chat', name: 'mod-chat', type: 'text' as const, description: '', modOnly: true, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 90 }]
+      ? [
+          { id: 3, slug: 'mod-chat', name: 'mod-chat', type: 'text' as const, description: '', modOnly: true, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 90 },
+          { id: 4, slug: 'mod-rules', name: 'Moderator Rules', type: 'text' as const, description: 'Read the moderator rules and staff expectations.', modOnly: true, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 91 },
+          { id: 5, slug: 'important-meetings', name: 'Important Meetings', type: 'text' as const, description: 'Private text chat for important staff meetings.', modOnly: true, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 92 },
+        ]
       : []),
   ]);
   const [rooms, setRooms] = useState<RoomStateItem[]>([
@@ -148,16 +152,29 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
     ...(canModerate
       ? [
           {
-            roomKey: 'mod_room',
-            name: 'Mod Room',
-            isOpen: true,
-            modOnly: true,
-            ownerOnlyOpen: false,
-            openedBy: null,
-            openedByName: '',
-            updatedAt: '',
-            participants: [],
-          },
+            {
+              roomKey: 'mod_room',
+              name: 'Mod Room',
+              isOpen: true,
+              modOnly: true,
+              ownerOnlyOpen: false,
+              openedBy: null,
+              openedByName: '',
+              updatedAt: '',
+              participants: [],
+            },
+            {
+              roomKey: 'important-meetings',
+              name: 'Important Meetings Call',
+              description: 'Audio-only group call for staff.',
+              isOpen: true,
+              modOnly: true,
+              ownerOnlyOpen: false,
+              openedBy: null,
+              openedByName: '',
+              updatedAt: '',
+              participants: [],
+            },
         ]
       : []),
   ]);
