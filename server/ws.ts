@@ -603,7 +603,7 @@ export function setupWebSocket(server: http.Server): void {
           notifyRoomLeave(meta.room, freshUser.id);
           meta.room = null;
           meta.cameraOn = false;
-          sendJson(ws, { type: 'error', error: 'Your staff role no longer grants access to that voice room.' });
+          sendJson(ws, { type: 'room:access-revoked' });
           broadcastChannels();
         }
       }
