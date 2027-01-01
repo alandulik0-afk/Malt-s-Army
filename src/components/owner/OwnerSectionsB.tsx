@@ -1291,6 +1291,21 @@ export function OwnerSettingsSection() {
           </div>
         </div>
 
+        <div className="p-4 rounded-lg border border-rose-500/30 bg-rose-500/5 space-y-2">
+          <label className="flex items-center gap-2 text-sm font-semibold text-[#F3EEF9] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.site_paused === 'true'}
+              onChange={(e) => setField('site_paused', e.target.checked ? 'true' : 'false')}
+              className="accent-rose-500"
+            />
+            <span>Pause public website</span>
+          </label>
+          <p className="text-xs text-[#b9adc9]">
+            Visitors will see a maintenance screen and member features will be unavailable. Owners can still sign in and use the Owner Panel. Press Save Settings to apply.
+          </p>
+        </div>
+
         <div className="flex flex-wrap gap-6 pt-2">
           <label className="flex items-center gap-2 text-sm text-[#b9adc9] cursor-pointer">
             <input
