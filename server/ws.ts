@@ -177,7 +177,7 @@ export function getChannelsSnapshotForUser(user: AuthUser) {
     }));
 
   const rooms = rows
-    .filter((c) => c.type === 'voice' && (c.mod_only === 0 || user.canModerate))
+    .filter((c) => c.type === 'voice' && (c.mod_only === 0 || hasStaffAccess(user)))
     .map((c) => {
       const st = stateMap.get(c.slug);
       return {
