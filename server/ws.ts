@@ -295,6 +295,39 @@ function insertAndBroadcastChat(
   }
 }
 
+function sendAnnouncementMentions(channelSlug: string, content: string, actor: AuthUser): void {
+  if (channelSlug !== 'announcement') return;
+
+  const recipientIds = new Set<number>();
+  if (/@everyone\\b/i.test(content)) {
+    const rows = db.prepare("SELECT id FROM users WHERE status = 'ACTIVE' AND id != ?").all(actor.id) as { id: number }[];
+    for (const row of rows) recipientIds.add(row.id);
+  }
+
+  const roleMentions = Array.from(content.matchAll(/@([a-z0-9_-]+)/gi))
+    .map((match) => match[1].toLowerCase())
+    .filter((slug) => slug !== 'everyone');
+
+  for (const slug of new Set(roleMentions)) {
+    const role = db.prepare('SELECT id, name FROM roles WHERE lower(slug) = ? OR lower(name) = ?').get(slug, slug) as
+      | { id: number; name: string }
+      | undefined;
+    if (!role) continue;
+    const rows = db.prepare('SELECT user_id FROM user_roles WHERE role_id = ? AND user_id != ?').all(role.id, actor.id) as
+      { user_id: number }[];
+    for (const row of rows) recipientIds.add(row.user_id);
+  }
+
+  if (recipientIds.size > 0) {
+    broadcastToUsers(Array.from(recipientIds), {
+      type: 'chat:mention',
+      channel: channelSlug,
+      from: actor.displayName,
+      preview: content.slice(0, 180),
+    });
+  }
+}
+
 function handleModCommand(actor: AuthUser, channelSlug: string, rawContent: string): void {
   const trimmed = rawContent.trim();
   const parts = trimmed.split(/\s+/);
@@ -653,6 +686,7 @@ export function setupWebSocket(server: http.Server): void {
         }
 
         insertAndBroadcastChat(ch.slug, freshUser, content, 'text', ch.mod_only === 1);
+        sendAnnouncementMentions(channelSlug, content, freshUser);
         return;
       }
 
