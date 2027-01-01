@@ -149,7 +149,7 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
       updatedAt: '',
       participants: [],
     },
-    ...(canModerate
+    ...(hasStaffAccess
       ? [
           {
             roomKey: 'mod_room',
