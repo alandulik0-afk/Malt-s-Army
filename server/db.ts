@@ -531,6 +531,7 @@ function seedDefaults(): void {
     registration_open: 'true',
     require_discord_visibility_in_directory: 'true',
     maintenance_banner: '',
+    site_paused: 'false',
     session_ttl_hours: '720',
     owner_unlock_ttl_minutes: '120',
     server_address: 'https://discord.gg/DHyrRgkmUt',
