@@ -446,6 +446,10 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
           loadFriends();
           return;
         }
+        if (data.type === 'chat:mention') {
+          notify(`Mentioned in #${data.channel} by ${data.from}: ${data.preview}`, 'info');
+          return;
+        }
         if (data.type === 'chat:message') {
           const msg = data.message as ChatMessageItem;
           if (viewRef.current.kind === 'channel' && viewRef.current.channel === msg.channel) {
