@@ -123,6 +123,7 @@ publicRouter.get('/site', (_req, res) => {
       accentSecondary: settings.accent_secondary || '#F472B6',
       registrationOpen: settings.registration_open !== 'false',
       maintenanceBanner: settings.maintenance_banner || '',
+      sitePaused: settings.site_paused === 'true',
       serverAddress: settings.server_address || 'https://discord.gg/DHyrRgkmUt',
       minecraftVersion: settings.minecraft_version || 'Java & Bedrock · 1.21+',
       heroImage: settings.hero_image || '/src/assets/images/hero_malts_army_1798800960637.jpg',
