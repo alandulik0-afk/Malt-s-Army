@@ -416,7 +416,7 @@ function migrateUsersColumns(): void {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   seedChannel.run('general', 'general', 'text', 'Main community chat for verified members.', 0, 0, 1, 1, 10);
-  seedChannel.run('fan-art', 'fan-art', 'text', 'Share and talk about Malt\\'s Army fan art!', 0, 0, 1, 1, 20);
+  seedChannel.run('fan-art', 'fan-art', 'text', 'Share and talk about Malt\'s Army fan art!', 0, 0, 1, 1, 20);
   seedChannel.run('mod-chat', 'mod-chat', 'text', 'Private staff chat for Owners, Admins and Moderators.', 1, 0, 1, 1, 90);
   seedChannel.run('mod-rules', 'Moderator Rules', 'text', 'Read the moderator rules and staff expectations.', 1, 0, 1, 1, 91);
   seedChannel.run('important-meetings', 'Important Meetings', 'text', 'Private text chat for important staff meetings.', 1, 0, 1, 1, 92);
@@ -431,7 +431,7 @@ function migrateUsersColumns(): void {
     SELECT 'mod-rules', NULL, ?, 'system'
     WHERE NOT EXISTS (SELECT 1 FROM chat_messages WHERE channel = 'mod-rules')
   `).run(
-    'MODERATOR RULES\\n1. Treat every member respectfully and stay calm, even during disagreements.\\n2. Use moderation tools only when there is a clear reason; explain the reason in the action.\\n3. Keep private member information and staff discussions confidential.\\n4. Never use moderator permissions for personal arguments, jokes, or retaliation.\\n5. Be fair and apply the community rules consistently.\\n6. If a situation is serious or unclear, pause and ask an Owner or Admin for help.\\n7. Keep important decisions and meeting outcomes in the staff channels.'
+    'MODERATOR RULES\n1. Treat every member respectfully and stay calm, even during disagreements.\n2. Use moderation tools only when there is a clear reason; explain the reason in the action.\n3. Keep private member information and staff discussions confidential.\n4. Never use moderator permissions for personal arguments, jokes, or retaliation.\n5. Be fair and apply the community rules consistently.\n6. If a situation is serious or unclear, pause and ask an Owner or Admin for help.\n7. Keep important decisions and meeting outcomes in the staff channels.'
   );
 }
 
