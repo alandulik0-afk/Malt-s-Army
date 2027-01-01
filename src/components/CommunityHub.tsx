@@ -111,14 +111,14 @@ function VideoTile({
 
 export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
   const { user, notify, refreshAuth } = useApp();
-  const canModerate = Boolean(user?.isOwner || user?.canModerate);
+  const hasStaffAccess = Boolean(user?.isOwner || user?.roles?.some((role) => ['admin', 'moderator'].includes(role.slug.toLowerCase())));
 
   const [wsConnected, setWsConnected] = useState(false);
   const [onlineIds, setOnlineIds] = useState<number[]>([]);
   const [textChannels, setTextChannels] = useState<ChannelItem[]>([
     { id: 1, slug: 'general', name: 'general', type: 'text', description: '', modOnly: false, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 10 },
     { id: 2, slug: 'fan-art', name: 'fan-art', type: 'text', description: '', modOnly: false, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 20 },
-    ...(canModerate
+    ...(hasStaffAccess
       ? [
           { id: 3, slug: 'mod-chat', name: 'mod-chat', type: 'text' as const, description: '', modOnly: true, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 90 },
           { id: 4, slug: 'mod-rules', name: 'Moderator Rules', type: 'text' as const, description: 'Read the moderator rules and staff expectations.', modOnly: true, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 91 },
@@ -1168,13 +1168,38 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                <VideoTile stream={localStream} label={`${user?.displayName || 'You'} (You)`} muted />
-                {Object.entries(peerStreams).map(([peerId, stream]) => {
-                  const p = activeRoomObj.participants.find((x) => x.userId === Number(peerId));
-                  return <VideoTile key={peerId} stream={stream} label={p?.displayName || `Member #${peerId}`} />;
-                })}
-              </div>
+              {activeRoomObj.roomKey === 'important-meetings' ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  <div className="rounded-xl bg-[#09070D] border border-[#2f2441] p-4 flex flex-col items-center gap-2 text-center">
+                    <div className="w-12 h-12 rounded-full bg-[#A855F7]/20 flex items-center justify-center">
+                      <Mic className="w-5 h-5 text-[#C084FC]" />
+                    </div>
+                    <span className="text-xs font-medium text-[#F3EEF9]">{user?.displayName || 'You'} (You)</span>
+                    <span className="text-[10px] text-[#847798]">Microphone connected</span>
+                  </div>
+                  {Object.entries(peerStreams).map(([peerId, stream]) => {
+                    const p = activeRoomObj.participants.find((x) => x.userId === Number(peerId));
+                    return (
+                      <div key={peerId} className="rounded-xl bg-[#09070D] border border-[#2f2441] p-4 flex flex-col items-center gap-2 text-center">
+                        <audio autoPlay ref={(element) => { if (element) element.srcObject = stream; }} />
+                        <div className="w-12 h-12 rounded-full bg-[#F472B6]/15 flex items-center justify-center">
+                          <Volume2 className="w-5 h-5 text-[#F472B6]" />
+                        </div>
+                        <span className="text-xs font-medium text-[#F3EEF9]">{p?.displayName || `Member #${peerId}`}</span>
+                        <span className="text-[10px] text-[#847798]">Voice connected</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  <VideoTile stream={localStream} label={`${user?.displayName || 'You'} (You)`} muted />
+                  {Object.entries(peerStreams).map(([peerId, stream]) => {
+                    const p = activeRoomObj.participants.find((x) => x.userId === Number(peerId));
+                    return <VideoTile key={peerId} stream={stream} label={p?.displayName || `Member #${peerId}`} />;
+                  })}
+                </div>
+              )}
             </div>
           )}
 
