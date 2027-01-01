@@ -1,0 +1,6 @@
+{
+  "name": "Malt's Army",
+  "description": "A Minecraft-inspired community platform for Malt's Army featuring membership applications, custom role management, member profiles, and a protected Owner Panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
