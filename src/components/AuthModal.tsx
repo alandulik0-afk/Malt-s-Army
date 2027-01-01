@@ -108,8 +108,9 @@ export function AuthModal() {
       setAuthState(res.user, res.csrfToken, res.isOwnerUnlocked);
       setPassword('');
       closeAuthModal();
-      notify('Account created and saved! Sign in with this username anytime.', 'success');
+      notify('Account created and saved! Welcome to Malt\'s Army.', 'success');
       navigate('members');
+      window.dispatchEvent(new CustomEvent('malts-army:jablko-onboarding'));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not create account.');
     } finally {
