@@ -111,7 +111,7 @@ function VideoTile({
 
 export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
   const { user, notify, refreshAuth } = useApp();
-  const hasStaffAccess = Boolean(user?.isOwner || user?.roles?.some((role) => ['admin', 'moderator'].includes(role.slug.toLowerCase())));
+  const hasStaffAccess = Boolean(user?.isPrimaryOwner || user?.isOwner || user?.roles?.some((role) => ['admin', 'moderator'].includes(role.slug.toLowerCase())));
 
   const [wsConnected, setWsConnected] = useState(false);
   const [onlineIds, setOnlineIds] = useState<number[]>([]);
