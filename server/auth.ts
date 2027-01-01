@@ -35,7 +35,7 @@ export interface AuthUser {
 }
 
 export function hasStaffAccess(user: AuthUser): boolean {
-  return user.isOwner || user.roles.some((role) =>
+  return user.isPrimaryOwner || user.isOwner || user.roles.some((role) =>
     ['admin', 'moderator'].includes(role.slug.toLowerCase())
   );
 }
