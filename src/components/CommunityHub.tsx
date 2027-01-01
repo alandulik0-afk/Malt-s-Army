@@ -118,6 +118,7 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
   const [textChannels, setTextChannels] = useState<ChannelItem[]>([
     { id: 1, slug: 'general', name: 'general', type: 'text', description: '', modOnly: false, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 10 },
     { id: 2, slug: 'fan-art', name: 'fan-art', type: 'text', description: '', modOnly: false, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 20 },
+    { id: 6, slug: 'announcements', name: 'announcements', type: 'text', description: 'Official announcements from Malt and the staff team.', modOnly: false, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 30 },
     ...(hasStaffAccess
       ? [
           { id: 3, slug: 'mod-chat', name: 'mod-chat', type: 'text' as const, description: '', modOnly: true, ownerOnlyOpen: false, isOpen: true, isSystem: true, sortOrder: 90 },
@@ -769,8 +770,11 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
     }
   };
 
+  const canPostInActiveChannel = view.kind !== 'channel' || view.channel !== 'announcements' || hasStaffAccess;
+
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canPostInActiveChannel) return;
     const content = draft.trim();
     if (!content) return;
     if (view.kind === 'channel') {
@@ -1359,6 +1363,7 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
             </div>
 
             {/* Composer */}
+            {canPostInActiveChannel ? (
             <form onSubmit={handleSendMessage} className="p-4 border-t border-[#261e34] flex gap-2.5">
               <input
                 type="text"
@@ -1382,6 +1387,9 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
                 <span className="hidden sm:inline">Send</span>
               </button>
             </form>
+            ) : (
+              <div className="p-4 border-t border-[#261e34] text-center text-xs text-[#847798]">Only Malt, Owners, Admins, and Moderators can post announcements.</div>
+            )}
           </div>
         </section>
       </div>
