@@ -152,8 +152,7 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
     ...(canModerate
       ? [
           {
-            {
-              roomKey: 'mod_room',
+            roomKey: 'mod_room',
               name: 'Mod Room',
               isOpen: true,
               modOnly: true,
