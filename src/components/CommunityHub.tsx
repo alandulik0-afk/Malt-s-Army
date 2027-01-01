@@ -1127,7 +1127,8 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
                   >
                     {muted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                   </button>
-                  <button
+                  {activeRoomObj.roomKey !== 'important-meetings' && (
+                    <button
                     type="button"
                     onClick={toggleCamera}
                     className={`p-2 rounded-lg border text-xs cursor-pointer ${
@@ -1139,6 +1140,7 @@ export function CommunityHub({ members, onOpenFanArt }: CommunityHubProps) {
                   >
                     {cameraOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
                   </button>
+                  )}
                   <button
                     type="button"
                     onClick={leaveRoom}
