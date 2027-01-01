@@ -7,7 +7,7 @@ import path from 'node:path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { attachAuth, enforceCsrf } from './server/auth.ts';
-import { initDatabase } from './server/db.ts';
+import { getSetting, initDatabase } from './server/db.ts';
 import { setupWebSocket } from './server/ws.ts';
 import { authRouter } from './server/routes/auth.ts';
 import { jablkoRouter } from './server/routes/jablko.ts';
@@ -34,6 +34,24 @@ async function startServer() {
 
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', enforceCsrf, attachAuth);
+
+  // Global maintenance mode: only Owners can use the full API while the public site is paused.
+  app.use('/api', (req, res, next) => {
+    if (getSetting('site_paused', 'false') !== 'true' || req.authUser?.isOwner) {
+      next();
+      return;
+    }
+    const publicRead = req.method === 'GET' && ['/site', '/health', '/owner/bootstrap-status'].includes(req.path);
+    const signInRoutes = ['/auth/login', '/auth/me', '/auth/logout', '/owner/unlock', '/owner/setup'];
+    if (publicRead || signInRoutes.includes(req.path)) {
+      next();
+      return;
+    }
+    res.status(503).json({
+      error: "Malt's Army is temporarily paused by the Owners. Please try again later.",
+      sitePaused: true,
+    });
+  });
 
   app.use('/api', publicRouter);
   app.use('/api/auth', authRouter);
