@@ -47,6 +47,7 @@ export interface SiteConfig {
   accentSecondary: string;
   registrationOpen: boolean;
   maintenanceBanner: string;
+  sitePaused: boolean;
   serverAddress: string;
   minecraftVersion: string;
   heroImage: string;
