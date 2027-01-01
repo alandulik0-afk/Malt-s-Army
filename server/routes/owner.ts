@@ -1754,6 +1754,7 @@ ownerRouter.patch('/settings', (req, res) => {
     'registration_open',
     'require_discord_visibility_in_directory',
     'maintenance_banner',
+    'site_paused',
     'session_ttl_hours',
     'owner_unlock_ttl_minutes',
     'server_address',
