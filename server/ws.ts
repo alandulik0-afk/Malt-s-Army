@@ -633,6 +633,10 @@ export function setupWebSocket(server: http.Server): void {
           sendJson(ws, { type: 'error', error: `Moderator permissions required for #${ch.name}.` });
           return;
         }
+        if (channelSlug === 'announcements' && !hasStaffAccess(freshUser)) {
+          sendJson(ws, { type: 'error', error: 'Only Malt, Owners, Admins, and Moderators can post announcements.' });
+          return;
+        }
         const timeout = isUserTimedOut(freshUser);
         if (timeout.active) {
           sendJson(ws, {
